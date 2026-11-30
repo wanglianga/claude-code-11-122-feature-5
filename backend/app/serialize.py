@@ -2,8 +2,9 @@
 from sqlalchemy.orm import Session
 
 from .models import (
-    Batch, BatchItem, Event, GARMENT_LOCATION, GARMENT_RESPONSIBILITY,
-    Garment, MachineRun, Order, PickupItem, Program, QCRecord,
+    AfterSalesCase, Batch, BatchItem, CASE_CLOSED, Compensation, Event,
+    GARMENT_LOCATION, GARMENT_RESPONSIBILITY, Garment, MachineRun, Order,
+    PickupItem, Program, QCRecord, RemedyOrder,
 )
 
 
@@ -22,6 +23,12 @@ def garment_dict(db: Session, g: Garment) -> dict:
     )
     program = db.get(Program, g.approved_program_id) if g.approved_program_id else None
     proposed = db.get(Program, g.proposed_program_id) if g.proposed_program_id else None
+    aftersales = (
+        db.query(AfterSalesCase)
+        .filter(AfterSalesCase.garment_id == g.id, AfterSalesCase.status != CASE_CLOSED)
+        .order_by(AfterSalesCase.id.desc())
+        .first()
+    )
     return {
         "id": g.id,
         "tag": g.tag,
@@ -46,6 +53,10 @@ def garment_dict(db: Session, g: Garment) -> dict:
             "inspector": latest_qc.inspector, "created_sim": latest_qc.created_sim,
         },
         "delivered_pickup_id": g.delivered_pickup_id,
+        "aftersales_case": aftersales and {
+            "id": aftersales.id, "code": aftersales.code,
+            "status": aftersales.status, "return_status": aftersales.return_status,
+        },
     }
 
 
@@ -100,6 +111,23 @@ def order_detail(db: Session, o: Order) -> dict:
         }
         for e in events
     ]
+    # 售后未结案也属于门店未完成责任，不能被订单“完成”掩盖
+    cases = (
+        db.query(AfterSalesCase)
+        .filter(AfterSalesCase.order_id == o.id, AfterSalesCase.status != CASE_CLOSED)
+        .order_by(AfterSalesCase.id)
+        .all()
+    )
+    data["aftersales_cases"] = [
+        {
+            "id": c.id, "code": c.code, "garment_id": c.garment_id,
+            "status": c.status, "return_status": c.return_status,
+            "handback_status": c.handback_status,
+            "responsibility": "售后未结案，门店负责跟进补救/归还/款项",
+        }
+        for c in cases
+    ]
+    data["open_aftersales_count"] = len(cases)
     return data
 
 

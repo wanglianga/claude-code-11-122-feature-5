@@ -47,6 +47,15 @@
                   {{ e.detail }}
                 </el-timeline-item>
               </el-timeline>
+              <template v-if="details[row.id].open_aftersales_count">
+                <h4 style="margin-top: 16px; color: #e6a23c">未结案售后（门店责任未完成）</h4>
+                <el-table :data="details[row.id].aftersales_cases" size="small" border>
+                  <el-table-column prop="code" label="案件" width="100" />
+                  <el-table-column prop="status" label="状态" width="160" />
+                  <el-table-column prop="return_status" label="回店" width="120" />
+                  <el-table-column prop="responsibility" label="责任" />
+                </el-table>
+              </template>
             </div>
           </template>
         </el-table-column>

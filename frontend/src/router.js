@@ -8,6 +8,7 @@ const routes = [
   { path: '/machine', component: () => import('./views/Machine.vue'), meta: { title: '机台与排程' } },
   { path: '/qc', component: () => import('./views/QC.vue'), meta: { title: '质检' } },
   { path: '/pickup', component: () => import('./views/Pickup.vue'), meta: { title: '取衣' } },
+  { path: '/aftersales', component: () => import('./views/AfterSales.vue'), meta: { title: '售后处置' } },
   { path: '/orders', component: () => import('./views/Orders.vue'), meta: { title: '订单追踪' } },
 ]
 

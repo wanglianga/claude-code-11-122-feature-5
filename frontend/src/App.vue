@@ -10,6 +10,7 @@
         <el-menu-item index="/machine">机台与排程</el-menu-item>
         <el-menu-item index="/qc">质检</el-menu-item>
         <el-menu-item index="/pickup">取衣</el-menu-item>
+        <el-menu-item index="/aftersales">售后处置</el-menu-item>
         <el-menu-item index="/orders">订单追踪</el-menu-item>
       </el-menu>
     </el-aside>
